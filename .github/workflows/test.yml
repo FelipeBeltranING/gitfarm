@@ -9,6 +9,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      # A Node 20 failure must not cancel the Node 24 artifact upload.
+      fail-fast: false
       matrix:
         node: [20, 24]
     steps:
