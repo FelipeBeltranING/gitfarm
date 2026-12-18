@@ -107,6 +107,23 @@ test in `test/` for any logic you add.
 - [ ] The PR has a screenshot or a short GIF (`node tools/record.mjs demo.svg --out demo.gif`)
       and links its issue (`Closes #18`).
 
+### Inspect a failed snapshot
+
+Open the failed **Tests** run in GitHub Actions. Under **Artifacts**, download
+`snapshot-farms` from the Node 24 job. Each changed or new farm has a still PNG
+next to its animated SVG. The SVGs for all farms are included even if Chromium
+cannot start.
+
+To reproduce locally, run these commands before updating the snapshot hashes.
+Use a fresh output directory so it contains only the current farms.
+
+```bash
+npm install
+npx playwright install chromium
+node tools/snapshots.mjs --out dist/snapshots
+node tools/snapshot-pngs.mjs dist/snapshots
+```
+
 ## What to work on
 
 The [issues](https://github.com/FelipeBeltranING/gitfarm/issues) are the roadmap. Pick one by label:
