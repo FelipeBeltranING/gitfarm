@@ -9,6 +9,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      # A Node 20 failure must not cancel the Node 24 artifact upload.
+      fail-fast: false
       matrix:
         node: [20, 24]
     steps:
@@ -16,12 +18,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - run: npm test
-      - name: Upload the rendered farms when a snapshot changed
-        if: failure() && matrix.node == 24
+      - id: tests
+        run: npm test
+      - name: Save the rendered SVGs
+        if: failure() && steps.tests.outcome == 'failure' && matrix.node == 24
         run: node tools/snapshots.mjs --out snapshots
+      - name: Render still PNGs of changed farms
+        if: failure() && steps.tests.outcome == 'failure' && matrix.node == 24
+        run: |
+          npm install --ignore-scripts --no-package-lock
+          npx playwright install --with-deps chromium
+          node tools/snapshot-pngs.mjs snapshots
       - uses: actions/upload-artifact@v4
-        if: failure() && matrix.node == 24
+        if: failure() && steps.tests.outcome == 'failure' && matrix.node == 24
         with:
           name: snapshot-farms
           path: snapshots/
